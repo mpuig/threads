@@ -1,0 +1,13 @@
+{
+  "name": "mpuig-marketplace",
+  "owner": {
+    "name": "mpuig"
+  },
+  "plugins": [
+    {
+      "name": "threads",
+      "source": ".",
+      "description": "Save and manage Claude Code sessions as GitHub Gists"
+    }
+  ]
+}

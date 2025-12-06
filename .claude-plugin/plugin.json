@@ -1,0 +1,23 @@
+{
+  "name": "threads",
+  "version": "0.1.0",
+  "description": "Save and manage Claude Code sessions as GitHub Gists",
+  "author": {
+    "name": "mpuig"
+  },
+  "license": "MIT",
+  "repository": "github.com/mpuig/threads",
+  "keywords": ["threads", "gist", "sessions", "persistence", "context"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "th prime"
+          }
+        ]
+      }
+    ]
+  }
+}
