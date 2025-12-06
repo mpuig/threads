@@ -28,6 +28,11 @@ def print_info(message: str) -> None:
     console.print(f"[dim]{message}[/dim]")
 
 
+def print_warning(message: str) -> None:
+    """Print a warning message."""
+    console.print(f"[yellow]Warning:[/yellow] {message}")
+
+
 def print_thread_table(threads: list["ThreadInfo"], show_url: bool = True) -> None:
     """Print threads in a formatted table."""
     table = Table(show_header=True, header_style="bold")

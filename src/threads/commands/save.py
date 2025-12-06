@@ -7,11 +7,12 @@ from pathlib import Path
 
 import click
 
-from ..core.config import ThreadRecord, save_thread_record
+from ..core.config import ThreadRecord, load_config, save_thread_record
 from ..core.converter import convert_session_file
 from ..core.gist import GistClient
+from ..core.sanitizer import SanitizeConfig, sanitize_content
 from ..core.session import find_current_session
-from ..utils.output import console, print_error, print_info, print_success
+from ..utils.output import console, print_error, print_info, print_success, print_warning
 
 
 def generate_default_name() -> str:
@@ -24,16 +25,24 @@ def generate_default_name() -> str:
 @click.option("--name", "-n", default=None, help="Thread name (default: auto-generated)")
 @click.option("--description", "-d", default="", help="Thread description")
 @click.option("--public", is_flag=True, default=False, help="Make gist public (default: secret)")
-def save(name: str | None, description: str, public: bool) -> None:
+@click.option(
+    "--no-sanitize",
+    is_flag=True,
+    default=False,
+    help="Disable secret sanitization (not recommended)",
+)
+def save(name: str | None, description: str, public: bool, no_sanitize: bool) -> None:
     """Save current session as a new GitHub Gist.
 
     Converts the current Claude Code session JSONL to markdown
-    and creates a new GitHub Gist.
+    and creates a new GitHub Gist. By default, sensitive data like
+    API keys and tokens are automatically redacted.
 
     Examples:
         th save --name "feature-auth"
         th save -n "bugfix" -d "Fixed login redirect issue"
         th save --public
+        th save --no-sanitize  # Skip secret redaction (use with caution)
     """
     try:
         session_path = find_current_session()
@@ -48,6 +57,27 @@ def save(name: str | None, description: str, public: bool) -> None:
     except Exception as e:
         print_error(f"Failed to convert session: {e}")
         raise SystemExit(1) from None
+
+    # Apply sanitization unless disabled
+    config = load_config()
+    sanitize_enabled = not no_sanitize
+    if config.sanitize is not None:
+        sanitize_enabled = sanitize_enabled and config.sanitize.enabled
+
+    if sanitize_enabled:
+        # Build sanitize config from settings
+        sanitize_config = SanitizeConfig(enabled=True)
+        if config.sanitize and config.sanitize.custom_patterns:
+            sanitize_config.custom_patterns = [
+                (p[0], p[1]) for p in config.sanitize.custom_patterns if len(p) >= 2
+            ]
+
+        original_len = len(markdown)
+        markdown = sanitize_content(markdown, sanitize_config)
+        if len(markdown) != original_len:
+            print_info("Secrets sanitized from output")
+    else:
+        print_warning("Secret sanitization disabled - review content before sharing!")
 
     if name is None:
         name = generate_default_name()

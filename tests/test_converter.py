@@ -32,7 +32,8 @@ class TestFormatContentBlock:
         result = format_content_block(block)
         assert "**Tool**: `Read`" in result
         assert '"file_path": "/test.py"' in result
-        assert "```json" in result
+        # Language detected from file extension for Read tool
+        assert "```" in result
 
     def test_tool_result_block(self) -> None:
         block = {"type": "tool_result", "content": "File contents here"}

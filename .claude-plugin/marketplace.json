@@ -1,12 +1,13 @@
 {
-  "name": "mpuig-marketplace",
+  "name": "threads-marketplace",
+  "description": "Local marketplace for Agent Threads plugin development",
   "owner": {
-    "name": "mpuig"
+    "name": "Marc Puig"
   },
   "plugins": [
     {
       "name": "threads",
-      "source": ".",
+      "source": "./",
       "description": "Save and manage Claude Code sessions as GitHub Gists"
     }
   ]

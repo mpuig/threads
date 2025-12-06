@@ -10,11 +10,20 @@ THREADS_FILE = "threads.json"
 
 
 @dataclass
+class SanitizeSettings:
+    """Settings for secret sanitization."""
+
+    enabled: bool = True
+    custom_patterns: list[list[str]] | None = None  # List of [pattern, replacement] pairs
+
+
+@dataclass
 class ThreadConfig:
     """Local configuration for Threads."""
 
     default_public: bool = False
     gist_prefix: str = "claude-thread-"
+    sanitize: SanitizeSettings | None = None
 
 
 @dataclass
@@ -53,6 +62,10 @@ def load_config(project_path: Path | None = None) -> ThreadConfig:
     try:
         with open(config_file) as f:
             data = json.load(f)
+            # Handle nested sanitize settings
+            sanitize_data = data.pop("sanitize", None)
+            if sanitize_data is not None:
+                data["sanitize"] = SanitizeSettings(**sanitize_data)
             return ThreadConfig(**data)
     except (json.JSONDecodeError, TypeError):
         return ThreadConfig()
@@ -63,8 +76,13 @@ def save_config(config: ThreadConfig, project_path: Path | None = None) -> None:
     config_dir = ensure_config_dir(project_path)
     config_file = config_dir / CONFIG_FILE
 
+    data = asdict(config)
+    # Remove None values for cleaner JSON
+    if data.get("sanitize") is None:
+        del data["sanitize"]
+
     with open(config_file, "w") as f:
-        json.dump(asdict(config), f, indent=2)
+        json.dump(data, f, indent=2)
 
 
 def load_thread_records(project_path: Path | None = None) -> list[ThreadRecord]:

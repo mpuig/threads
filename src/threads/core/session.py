@@ -159,11 +159,15 @@ def parse_session(path: Path) -> Iterator[SessionMessage]:
                 continue
 
             msg_type = data.get("type")
-            if msg_type not in ("user", "assistant"):
+            if msg_type not in ("user", "assistant", "summary"):
                 continue
 
             message_data: dict[str, Any] = data.get("message", {})
             content = message_data.get("content", "")
+
+            # specialized handling for summary messages which store content in 'summary' field
+            if msg_type == "summary":
+                content = data.get("summary", "")
 
             yield SessionMessage(
                 type=msg_type,
